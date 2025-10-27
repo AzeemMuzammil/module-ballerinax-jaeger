@@ -1,0 +1,25 @@
+{
+  "name": "devtrace-server",
+  "version": "0.1.0",
+  "description": "Simple HTTP server to receive and log DevTrace traces",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index-otlp.js",
+    "start:custom": "node index.js",
+    "dev": "node --watch index-otlp.js"
+  },
+  "keywords": [
+    "tracing",
+    "devtrace",
+    "observability"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@opentelemetry/otlp-transformer": "^0.45.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "protobufjs": "^7.2.5"
+  }
+}

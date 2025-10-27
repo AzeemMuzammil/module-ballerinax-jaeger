@@ -1,0 +1,10 @@
+[ballerina.observe]
+tracingEnabled = true
+tracingProvider = "devtrace"
+
+[ballerinax.devtrace]
+endpoint = "http://localhost:4318/v1/traces"
+
+[ballerina.ai.wso2ProviderConfig]
+serviceUrl = "https://dev-tools.wso2.com/ballerina-copilot/v2.0"
+accessToken = ""

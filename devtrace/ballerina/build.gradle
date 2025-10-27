@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2025, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+description = 'Ballerina - DevTrace Extension - Ballerina Module'
+
+configurations {
+    nativeJar {
+        transitive false
+    }
+    externalJars {
+        transitive true  // Enable transitive deps for OTLP
+    }
+}
+
+dependencies {
+    nativeJar project(':devtrace-native')
+
+    externalJars "io.opentelemetry:opentelemetry-sdk-trace:${openTelemetrySDKVersion}"
+    externalJars "io.opentelemetry:opentelemetry-sdk-common:${openTelemetrySDKVersion}"
+    externalJars "io.opentelemetry.semconv:opentelemetry-semconv:${openTelemetrySemconvVersion}"
+    externalJars "io.opentelemetry:opentelemetry-exporter-otlp:${openTelemetryVersion}"
+}
+
+clean {
+    delete "${project.projectDir}/target"
+    delete "${project.projectDir}/Ballerina.lock"
+    delete "${project.projectDir}/ballerina-internal.log"
+    delete "${project.projectDir}/lib"
+}
+
+jar {
+    manifest {
+        attributes('Implementation-Title': project.name, 'Implementation-Version': project.version)
+    }
+}
+
+task copyExternalJarsToLib(type: Copy) {
+    into "${project.projectDir}/lib"
+    from configurations.externalJars
+}
+
+task updateTomlVersions {
+    doLast {
+        def ballerinaConfigFile = new File("${project.projectDir}/Ballerina.toml")
+        def originalConfig = ballerinaConfigFile.text
+
+        def newConfig = originalConfig.replace("@project.version@", project.version)
+        newConfig = newConfig.replace("@toml.version@", project.version)
+        newConfig = newConfig.replace("@opentelemetrySDK.version@", openTelemetrySDKVersion)
+        newConfig = newConfig.replace("@opentelemetrySemconv.version@", openTelemetrySemconvVersion)
+        newConfig = newConfig.replace("@opentelemetry.version@", openTelemetryVersion)
+
+        ballerinaConfigFile.text = newConfig
+    }
+}
+
+task prepareBallerinaModule {
+    dependsOn configurations.nativeJar
+    dependsOn configurations.externalJars
+    dependsOn copyExternalJarsToLib
+    dependsOn updateTomlVersions
+
+    doLast {
+        println "DevTrace Ballerina module prepared. Dependencies copied to lib/"
+    }
+}
+
+build.dependsOn prepareBallerinaModule

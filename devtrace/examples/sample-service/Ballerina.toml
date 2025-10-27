@@ -1,0 +1,19 @@
+[package]
+org = "example"
+name = "sample_service"
+version = "1.0.0"
+
+[build-options]
+observabilityIncluded = true
+
+[[dependency]]
+org = "ballerinax"
+name = "devtrace"
+version = "0.1.0"
+repository = "local"
+
+[[dependency]]
+org = "ballerina"
+name = "ai"
+version = "1.6.0"
+repository = "local"
